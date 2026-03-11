@@ -1,0 +1,13 @@
+---
+description: AWS WAF CMS project — drift guard, orphan detection, Terraform
+globs: 
+alwaysApply: true
+---
+
+# AWS WAF CMS Drift Guard
+
+- This repo helps tune **AWS WAF** for **CMS** (Centers for Medicare & Medicaid Services) and avoid **configuration drift** and **orphaned resources**.
+- **Terraform** in `terraform/` is the source of truth for WAF; prefer changing `.tf` files over suggesting console-only changes.
+- **Scripts** in `scripts/` are Python (boto3): `detect_drift.py` (baseline comparison), `find_orphaned_resources.py` (unused rule groups/IP sets).
+- **Docs**: `docs/CMS_TUNING_GUIDE.md` (allowlists, scope-down), `docs/DRIFT_AND_ORPHANS.md` (concepts).
+- When editing Terraform, keep WAFv2 scope (REGIONAL vs CLOUDFRONT) and path allowlists for CMS applications in mind.

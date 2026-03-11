@@ -1,5 +1,7 @@
 # Configuration Drift and Orphaned Resources in AWS WAF
 
+In a **Zero Trust** model, the WAF is a critical enforcement point between the internet and CMS (Centers for Medicare & Medicaid Services) workloads. Drift (config that no longer matches your source of truth) or **WAFs that are configured but not attached** undermine that posture and can create a false sense of security while leaving real exposure. This doc explains how drift and orphaned resources happen and how to avoid them.
+
 ## What is configuration drift?
 
 **Configuration drift** happens when the **actual** state of your AWS WAF (rules, rule groups, Web ACLs, associations) no longer matches your **intended** state—usually defined in code (Terraform, CloudFormation) or a documented baseline.
@@ -11,9 +13,9 @@
 - Emergency changes during an incident are never codified.
 - Multiple teams or tools manage the same WAF without a single source of truth.
 
-### Why it matters for CMS
+### Why it matters for CMS (Centers for Medicare & Medicaid Services)
 
-- CMS sites need allowlists for admin paths, XML-RPC, REST APIs, and plugin endpoints. Drift can reintroduce overly strict rules and break admin or APIs.
+- CMS applications need allowlists for admin paths, REST APIs, and integration endpoints. Drift can reintroduce overly strict rules and break admin or APIs.
 - Orphaned rules or rule groups can still be referenced in other Web ACLs or accounts, causing confusion and accidental blocking.
 
 ---
@@ -57,4 +59,4 @@
 4. **Document exceptions**
    - If you must make a temporary console change, document it and create a ticket to backport it into IaC and re-apply.
 
-For CMS-specific tuning (what to allow/block without breaking admin or plugins), see [CMS_TUNING_GUIDE.md](CMS_TUNING_GUIDE.md).
+For CMS application tuning (what to allow/block without breaking admin or APIs), see [CMS_TUNING_GUIDE.md](CMS_TUNING_GUIDE.md).
