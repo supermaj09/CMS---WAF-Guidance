@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and adjust. Do not commit terraform.tfvars if it contains secrets.
+
+aws_region   = "us-east-1"
+web_acl_name = "my-cms-waf"
+scope        = "REGIONAL"  # Use CLOUDFRONT for CloudFront distributions
+
+# Paths to exclude from strict Core Rule Set (CMS admin / API)
+cms_allowlist_path_prefixes = [
+  "/wp-admin",
+  "/wp-json",
+  "/wp-login.php",
+  "/xmlrpc.php"
+]
+
+enable_managed_core_rule_set = true
+enable_known_bad_inputs      = true
+
+tags = {
+  Project = "cms-waf"
+  ManagedBy = "terraform"
+}

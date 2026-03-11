@@ -1,0 +1,78 @@
+# Optional: run WAF drift check on a schedule or manually.
+# Add AWS credentials via OIDC or repository secrets (e.g. AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY).
+# Set baseline file in repo or generate from Terraform state.
+
+name: WAF drift check
+
+on:
+  schedule:
+    # Run weekly (Monday 06:00 UTC)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      web_acl_name:
+        description: "Web ACL name to check"
+        required: true
+        default: "my-cms-waf"
+      scope:
+        description: "Scope (REGIONAL or CLOUDFRONT)"
+        required: true
+        default: "REGIONAL"
+        type: choice
+        options:
+          - REGIONAL
+          - CLOUDFRONT
+      region:
+        description: "AWS region"
+        required: true
+        default: "us-east-1"
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ github.event.inputs.region || 'us-east-1' }}
+
+      - name: Run drift check
+        id: drift
+        run: |
+          BASELINE="baselines/${{ github.event.inputs.web_acl_name || 'my-cms-waf' }}.json"
+          if [ -f "$BASELINE" ]; then
+            python scripts/detect_drift.py \
+              --baseline "$BASELINE" \
+              --web-acl-name "${{ github.event.inputs.web_acl_name || 'my-cms-waf' }}" \
+              --scope "${{ github.event.inputs.scope || 'REGIONAL' }}" \
+              --region "${{ github.event.inputs.region || 'us-east-1' }}" || echo "DRIFT=1" >> $GITHUB_OUTPUT
+          else
+            echo "No baseline at $BASELINE; export one with detect_drift.py --export-baseline and commit as $BASELINE"
+            exit 0
+          fi
+
+      - name: Run orphan scan
+        run: |
+          python scripts/find_orphaned_resources.py \
+            --scope "${{ github.event.inputs.scope || 'REGIONAL' }}" \
+            --region "${{ github.event.inputs.region || 'us-east-1' }}" \
+            --output json > orphan-report.json || true
+
+      - name: Upload orphan report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: waf-orphan-report
+          path: orphan-report.json
