@@ -1,8 +1,12 @@
 # CMS — WAF Guidance
 
-A toolkit and guide for tuning **AWS WAF** when protecting **CMS** (WordPress, Drupal, etc.) workloads—with a focus on **avoiding configuration drift** and **orphaned resources**.
+A toolkit and guide for tuning **AWS WAF** when protecting **CMS** (**C**enters for **M**edicare & **M**edicaid **S**ervices) application workloads—with a focus on **avoiding configuration drift** and **orphaned resources**.
 
 **Repo:** [github.com/supermaj09/CMS---WAF-Guidance](https://github.com/supermaj09/CMS---WAF-Guidance)
+
+## Why this matters (CMS & Zero Trust)
+
+For Application Development Organizations (ADOs), Web Application Firewall (WAF) implementation is not just another compliance checkbox—it is **critical operational technology** that directly impacts system security, availability, and **Authorization to Operate (ATO) readiness**. In a **Zero Trust** environment, the WAF is one of the most important **enforcement points** between external traffic and CMS application workloads. If implemented incorrectly, or worse, **configured but not attached**, the organization is left with a false sense of security while real exposure remains. This repo is for **CMS** (Centers for Medicare & Medicaid Services) in **Zero Trust** contexts.
 
 ## Using this repo in Cursor
 
@@ -16,7 +20,7 @@ A toolkit and guide for tuning **AWS WAF** when protecting **CMS** (WordPress, D
 |--------|----------|
 | **Configuration drift** | WAF changes made in the console or by other teams diverge from your source of truth. | IaC (Terraform) + drift detection scripts |
 | **Orphaned resources** | Unused rule groups, rules, or IP sets left behind after refactors or decommissioning. | Audit scripts to find and optionally clean orphaned WAF resources |
-| **CMS-specific tuning** | Generic WAF rules can block legitimate CMS traffic (admin, plugins, themes). | CMS-aware rule sets and tuning guidance |
+| **CMS application tuning** | Generic WAF rules can block legitimate CMS application traffic (admin, APIs, integrations). | CMS-aware rule sets and tuning guidance |
 
 ## Quick Start
 
@@ -42,7 +46,7 @@ A toolkit and guide for tuning **AWS WAF** when protecting **CMS** (WordPress, D
    python scripts/find_orphaned_resources.py
    ```
 
-4. **Tune for your CMS**
+4. **Tune for CMS applications**
    - See [docs/CMS_TUNING_GUIDE.md](docs/CMS_TUNING_GUIDE.md) for rule recommendations and allowlists.
 
 ## Repository Structure
@@ -51,7 +55,7 @@ A toolkit and guide for tuning **AWS WAF** when protecting **CMS** (WordPress, D
 CMS---WAF-Guidance/
 ├── README.md                 # This file
 ├── docs/
-│   ├── CMS_TUNING_GUIDE.md   # CMS-specific WAF tuning (WordPress, Drupal, etc.)
+│   ├── CMS_TUNING_GUIDE.md   # WAF tuning for CMS (Centers for Medicare & Medicaid Services) applications
 │   └── DRIFT_AND_ORPHANS.md  # How drift and orphans happen, and how to avoid them
 ├── terraform/                # Example WAF v2 + Web ACL for CMS (single source of truth)
 │   ├── main.tf
@@ -76,7 +80,7 @@ CMS---WAF-Guidance/
 
 ## Contributing
 
-Contributions are welcome: CMS-specific rule suggestions, more IaC examples (e.g. CloudFormation), or improvements to the drift/orphan scripts. Please open an issue or PR.
+Contributions are welcome: rule suggestions for CMS applications, more IaC examples (e.g. CloudFormation), or improvements to the drift/orphan scripts. Please open an issue or PR.
 
 ## Pushing this repo to GitHub
 
